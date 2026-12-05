@@ -67,6 +67,8 @@ void *xdl_open2(struct dl_phdr_info *info);
 void *xdl_close(void *handle);
 void *xdl_sym(void *handle, const char *symbol, size_t *symbol_size);
 void *xdl_dsym(void *handle, const char *symbol, size_t *symbol_size);
+// 按前缀搜索 .symtab 中的首个匹配符号。
+void *xdl_dsym_prefix(void *handle, const char *symbol, size_t *symbol_size);
 
 //
 // Enhanced dladdr().

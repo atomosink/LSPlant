@@ -71,7 +71,9 @@ JNI_OnLoad(JavaVM* vm, void* reserved) {
             },
             .art_symbol_prefix_resolver = [art](std::string_view symbol) -> void* {
                 size_t size;
-                return xdl_dsym(art, symbol.data(), &size);
+                void* address = xdl_sym(art, symbol.data(), &size);
+                if (address == nullptr) address = xdl_dsym_prefix(art, symbol.data(), &size);
+                return address;
             },
     };
     init_result = lsplant::Init(env, initInfo);

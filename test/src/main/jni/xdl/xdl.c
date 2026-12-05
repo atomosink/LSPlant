@@ -872,6 +872,33 @@ void *xdl_dsym(void *handle, const char *symbol, size_t *symbol_size) {
   return NULL;
 }
 
+void *xdl_dsym_prefix(void *handle, const char *symbol, size_t *symbol_size) {
+  if (NULL == handle || NULL == symbol) return NULL;
+  if (NULL != symbol_size) *symbol_size = 0;
+
+  xdl_t *self = (xdl_t *)handle;
+
+  // load .symtab only once
+  xdl_ensure_symtab_loaded(self);
+  if (NULL == self->symtab) return NULL;
+
+  // find symbol
+  size_t symbol_len = strlen(symbol);
+  for (size_t i = 0; i < self->symtab_cnt; i++) {
+    ElfW(Sym) *sym = self->symtab + i;
+
+    if (!XDL_SYMTAB_IS_EXPORT_SYM(sym->st_shndx)) continue;
+    if (sym->st_name >= self->strtab_sz) continue;
+    if (!xdl_dsym_is_match(self->strtab + sym->st_name, symbol, symbol_len) &&
+        !xdl_util_starts_with(self->strtab + sym->st_name, symbol))
+      continue;
+
+    return xdl_resolve_symbol_address(self, sym, symbol_size);
+  }
+
+  return NULL;
+}
+
 static bool xdl_elf_is_match(uintptr_t load_bias, const ElfW(Phdr) *dlpi_phdr, ElfW(Half) dlpi_phnum,
                              uintptr_t addr) {
   if (addr < load_bias) return false;
