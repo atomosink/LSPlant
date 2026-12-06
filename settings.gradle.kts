@@ -39,5 +39,6 @@ dependencyResolutionManagement {
 rootProject.name = "LSPlant"
 include(
     ":lsplant",
+    ":bridge",
     ":test",
 )
