@@ -97,12 +97,13 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
         return JNI_ERR;
     }
 
-    const lsplant::InitInfo info{
-        .inline_hooker = InlineHook,
-        .inline_unhooker = InlineUnhook,
-        .art_symbol_resolver = [](std::string_view name) { return Resolve(name, false); },
-        .art_symbol_prefix_resolver = [](std::string_view name) { return Resolve(name, true); },
-    };
+    // Value-initialize every optional field and retain LSPlant's default names.
+    // Assign required callbacks separately to avoid missing-field diagnostics.
+    lsplant::InitInfo info{};
+    info.inline_hooker = InlineHook;
+    info.inline_unhooker = InlineUnhook;
+    info.art_symbol_resolver = [](std::string_view name) { return Resolve(name, false); };
+    info.art_symbol_prefix_resolver = [](std::string_view name) { return Resolve(name, true); };
     if (!lsplant::Init(env, info)) {
         __android_log_print(ANDROID_LOG_ERROR, "LSPlantBridge", "LSPlant initialization failed");
         return JNI_ERR;
